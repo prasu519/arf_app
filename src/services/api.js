@@ -69,6 +69,11 @@ export async function getCustomer(customerId) {
   return data.data;
 }
 
+export async function deleteCustomer(customerId) {
+  const { data } = await api.delete(`/customers/${customerId}`);
+  return data;
+}
+
 export async function collectPayment(payment) {
   const { data } = await api.post("/payments", payment);
   return data.data;
@@ -77,6 +82,12 @@ export async function collectPayment(payment) {
 export async function getCustomerPayments(customerId) {
   const { data } = await api.get(`/payments/customer/${customerId}`);
   return data.data;
+}
+
+export async function getCustomerDocumentUrl(customerId) {
+  const { data } = await api.get(`/customers/${customerId}/document-url`);
+
+  return data.data.signedUrl;
 }
 
 export default api;

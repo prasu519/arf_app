@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
   Alert,
+  Modal,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -79,8 +80,11 @@ const FIELDS = [
   {
     key: "overdueInstallment",
     label: "Overdue installment",
-    type: "float",
-    keyboard: "decimal-pad",
+    type: "select",
+    options: Array.from(
+      { length: 20 },
+      (_, index) => `${(index + 1).toFixed(1)}`
+    ),
   },
   {
     key: "openingOverdueAmount",
@@ -177,11 +181,11 @@ function BrandHeader() {
   return (
     <View style={styles.header}>
       <View style={styles.brandMark}>
-        <Text style={styles.brandMarkText}>ARF</Text>
+        <Text style={styles.brandMarkText}>VRVF</Text>
       </View>
 
       <View>
-        <Text style={styles.brandTitle}>ANISH REDDY FINANCE</Text>
+        <Text style={styles.brandTitle}>VANAJA REDDY VEHICLE FINANCE</Text>
         <Text style={styles.brandSubtitle}>CUSTOMER MANAGEMENT</Text>
       </View>
     </View>
@@ -190,6 +194,7 @@ function BrandHeader() {
 
 function Field({ field, value, onChange, error }) {
   const [showPicker, setShowPicker] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
 
   const displayDate = (dateString) => {
     if (!dateString) return "";
@@ -214,7 +219,78 @@ function Field({ field, value, onChange, error }) {
     <View style={styles.fieldWrap}>
       <Text style={styles.label}>{field.label}</Text>
 
-      {field.type === "date" ? (
+      {field.type === "select" ? (
+        <>
+          <TouchableOpacity
+            style={[
+              styles.input,
+              styles.selectInput,
+              error && styles.inputError,
+            ]}
+            onPress={() => setShowOptions(true)}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={{ color: value ? COLORS.text : "#9AA3B2", fontSize: 14 }}
+            >
+              {value || `Select ${field.label}`}
+            </Text>
+            <Text style={styles.selectChevron}>▾</Text>
+          </TouchableOpacity>
+
+          <Modal
+            visible={showOptions}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setShowOptions(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.optionsCard}>
+                <Text style={styles.optionsTitle}>
+                  Select overdue installment
+                </Text>
+                <ScrollView
+                  style={styles.optionsList}
+                  showsVerticalScrollIndicator
+                >
+                  {field.options.map((option) => (
+                    <TouchableOpacity
+                      key={option}
+                      style={[
+                        styles.optionItem,
+                        value === option && styles.selectedOptionItem,
+                      ]}
+                      onPress={() => {
+                        onChange(option);
+                        setShowOptions(false);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          value === option && styles.selectedOptionText,
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                      {value === option && (
+                        <Text style={styles.optionCheck}>✓</Text>
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+                <TouchableOpacity
+                  style={styles.cancelOptionsButton}
+                  onPress={() => setShowOptions(false)}
+                >
+                  <Text style={styles.cancelOptionsText}>Cancel</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
+        </>
+      ) : field.type === "date" ? (
         <>
           <TouchableOpacity
             style={[styles.input, styles.dateInput, error && styles.inputError]}
@@ -273,7 +349,10 @@ function Field({ field, value, onChange, error }) {
 }
 
 export default function AddNewCustomerScreen({ onBack, onSaved }) {
-  const [values, setValues] = useState({ ...EMPTY });
+  const [values, setValues] = useState({
+    ...EMPTY,
+    currentMonthInstallment: "1.0",
+  });
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState(null);
@@ -546,7 +625,9 @@ export default function AddNewCustomerScreen({ onBack, onSaved }) {
             </Text>
           </TouchableOpacity>
 
-          <Text style={styles.footerNote}>ARF • Anish Reddy Finance</Text>
+          <Text style={styles.footerNote}>
+            VRVF • Vanaja Reddy Vehicle Finance
+          </Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -579,15 +660,15 @@ const styles = StyleSheet.create({
   },
   brandMarkText: {
     color: COLORS.navy,
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: "900",
     letterSpacing: -1,
   },
   brandTitle: {
     color: COLORS.white,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: "900",
-    letterSpacing: 1.1,
+    letterSpacing: 0.6,
   },
   brandSubtitle: {
     color: COLORS.goldLight,
@@ -679,6 +760,73 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingVertical: 12,
+  },
+  selectInput: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  selectChevron: {
+    color: COLORS.navy,
+    fontSize: 22,
+    fontWeight: "700",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "center",
+    padding: 28,
+  },
+  optionsCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 18,
+    maxHeight: "75%",
+  },
+  optionsTitle: {
+    color: COLORS.navy,
+    fontSize: 17,
+    fontWeight: "800",
+    marginBottom: 12,
+  },
+  optionsList: {
+    flexGrow: 0,
+  },
+  optionItem: {
+    minHeight: 46,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EEF1F5",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  selectedOptionItem: {
+    backgroundColor: "#FFF7DF",
+    borderRadius: 8,
+  },
+  optionText: {
+    color: COLORS.text,
+    fontSize: 15,
+  },
+  selectedOptionText: {
+    color: COLORS.navy,
+    fontWeight: "800",
+  },
+  optionCheck: {
+    color: "#967018",
+    fontSize: 18,
+    fontWeight: "900",
+  },
+  cancelOptionsButton: {
+    alignSelf: "flex-end",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 8,
+  },
+  cancelOptionsText: {
+    color: COLORS.navy,
+    fontWeight: "800",
   },
   inputError: {
     borderColor: COLORS.red,

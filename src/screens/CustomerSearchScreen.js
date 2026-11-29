@@ -31,10 +31,10 @@ function BrandHeader() {
   return (
     <View style={styles.header}>
       <View style={styles.brandMark}>
-        <Text style={styles.brandMarkText}>ARF</Text>
+        <Text style={styles.brandMarkText}>VRVF</Text>
       </View>
       <View>
-        <Text style={styles.brandTitle}>ANISH REDDY FINANCE</Text>
+        <Text style={styles.brandTitle}>VANAJA REDDY VEHICLE FINANCE</Text>
         <Text style={styles.brandSubtitle}>CUSTOMER MANAGEMENT</Text>
       </View>
     </View>
@@ -277,14 +277,14 @@ const styles = StyleSheet.create({
   },
   brandMarkText: {
     color: COLORS.navy,
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: "900",
   },
   brandTitle: {
     color: COLORS.white,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: "900",
-    letterSpacing: 1,
+    letterSpacing: 0.6,
   },
   brandSubtitle: {
     color: COLORS.goldLight,

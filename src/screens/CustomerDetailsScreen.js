@@ -11,7 +11,12 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Alert, Linking } from "react-native";
-import { getCustomer, API_BASE_URL } from "../services/api";
+import {
+  getCustomer,
+  getCustomerDocumentUrl,
+  deleteCustomer,
+  API_BASE_URL,
+} from "../services/api";
 
 const COLORS = {
   navy: "#07143D",
@@ -84,10 +89,10 @@ function BrandHeader() {
   return (
     <View style={styles.header}>
       <View style={styles.brandMark}>
-        <Text style={styles.brandMarkText}>ARF</Text>
+        <Text style={styles.brandMarkText}>VRVF</Text>
       </View>
       <View>
-        <Text style={styles.brandTitle}>ANISH REDDY FINANCE</Text>
+        <Text style={styles.brandTitle}>VANAJA REDDY VEHICLE FINANCE</Text>
         <Text style={styles.brandSubtitle}>CUSTOMER MANAGEMENT</Text>
       </View>
     </View>
@@ -124,38 +129,64 @@ export default function CustomerDetailsScreen({ customerId, onBack }) {
 
   const openCustomerPDF = async () => {
     try {
-      const filePath = customer?.document?.filePath;
+      const signedUrl = await getCustomerDocumentUrl(customerId);
 
-      if (!filePath) {
-        Alert.alert(
-          "No Document",
-          "No PDF document has been uploaded for this customer."
-        );
-        return;
-      }
-
-      const serverUrl = API_BASE_URL.replace(/\/api\/?$/, "");
-      const pdfUrl = `${serverUrl}${filePath}`;
-
-      const supported = await Linking.canOpenURL(pdfUrl);
-
-      if (!supported) {
-        Alert.alert(
-          "Unable to Open PDF",
-          "No application is available to open this document."
-        );
-        return;
-      }
-
-      await Linking.openURL(pdfUrl);
+      await Linking.openURL(signedUrl);
     } catch (error) {
-      console.log("PDF Opening Error:", error);
+      console.error(
+        "PDF viewing error:",
+        error.response?.data || error.message
+      );
 
       Alert.alert(
         "Unable to Open PDF",
-        error.message || "Please check your internet connection."
+        error.response?.data?.message ||
+          "Unable to open customer PDF. Please try again."
       );
     }
+  };
+
+  const handleDeleteCustomer = () => {
+    Alert.alert(
+      "Permanently Delete Customer?",
+      `Are you sure you want to permanently delete ${customer?.name} (Document No: ${customer?.documentNumber})?\n\nThis action cannot be undone.`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete Permanently",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              setLoading(true);
+
+              await deleteCustomer(customerId);
+
+              Alert.alert(
+                "Customer Deleted",
+                "Customer details have been permanently deleted.",
+                [
+                  {
+                    text: "OK",
+                    onPress: onBack,
+                  },
+                ]
+              );
+            } catch (error) {
+              setLoading(false);
+
+              Alert.alert(
+                "Delete Failed",
+                error.response?.data?.message ||
+                  "Unable to delete customer. Please try again."
+              );
+            }
+          },
+        },
+      ]
+    );
   };
 
   useEffect(() => {
@@ -246,9 +277,18 @@ export default function CustomerDetailsScreen({ customerId, onBack }) {
                 No PDF document uploaded
               </Text>
             )}
+            <TouchableOpacity
+              style={styles.deleteButton}
+              onPress={handleDeleteCustomer}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.deleteButtonText}>
+                🗑 Delete Customer Permanently
+              </Text>
+            </TouchableOpacity>
           </View>
 
-          <Text style={styles.footer}>ARF • Anish Reddy Finance</Text>
+          <Text style={styles.footer}>VRVF • Vanaja Reddy Vehicle Finance</Text>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -284,14 +324,14 @@ const styles = StyleSheet.create({
   },
   brandMarkText: {
     color: COLORS.navy,
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: "900",
   },
   brandTitle: {
     color: COLORS.white,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: "900",
-    letterSpacing: 1,
+    letterSpacing: 0.6,
   },
   brandSubtitle: {
     color: COLORS.goldLight,
@@ -443,5 +483,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 15,
     textAlign: "center",
+  },
+  deleteButton: {
+    backgroundColor: "#C62828",
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 5,
+    marginBottom: 20,
+  },
+
+  deleteButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
   },
 });

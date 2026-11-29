@@ -22,11 +22,11 @@ function BrandHeader() {
   return (
     <View style={styles.header}>
       <View style={styles.brandMark}>
-        <Text style={styles.brandMarkText}>ARF</Text>
+        <Text style={styles.brandMarkText}>VRVF</Text>
       </View>
 
       <View>
-        <Text style={styles.brandTitle}>ANISH REDDY FINANCE</Text>
+        <Text style={styles.brandTitle}>VANAJA REDDY VEHICLE FINANCE</Text>
         <Text style={styles.brandSubtitle}>CUSTOMER MANAGEMENT</Text>
       </View>
     </View>
@@ -48,7 +48,7 @@ export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
       <View style={styles.contentArea}>
         <View style={styles.content}>
           <View style={styles.welcomeSection}>
-            <Text style={styles.welcomeTitle}>Welcome to ARF</Text>
+            <Text style={styles.welcomeTitle}>Welcome to VRVF</Text>
 
             <Text style={styles.welcomeSubtitle}>
               Customer Management System
@@ -102,7 +102,7 @@ export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>ARF • ANISH REDDY FINANCE</Text>
+            <Text style={styles.footerText}>VRVF • VANAJA REDDY VEHICLE FINANCE</Text>
             <Text style={styles.footerSubtext}>
               Customer Management Application
             </Text>
@@ -146,16 +146,16 @@ const styles = StyleSheet.create({
 
   brandMarkText: {
     color: COLORS.navy,
-    fontSize: 25,
+    fontSize: 19,
     fontWeight: "900",
     letterSpacing: -1,
   },
 
   brandTitle: {
     color: COLORS.white,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: "900",
-    letterSpacing: 1,
+    letterSpacing: 0.6,
   },
 
   brandSubtitle: {
