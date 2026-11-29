@@ -1,0 +1,6 @@
+VRVF_App_Backend/
+VRVF_APP/
+node_modules/
+.expo/
+.git/
+.env
