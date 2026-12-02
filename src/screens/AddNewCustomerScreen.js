@@ -81,10 +81,7 @@ const FIELDS = [
     key: "overdueInstallment",
     label: "Overdue installment",
     type: "select",
-    options: Array.from(
-      { length: 20 },
-      (_, index) => `${(index + 1).toFixed(1)}`
-    ),
+    options: Array.from({ length: 21 }, (_, index) => `${index}.0`),
   },
   {
     key: "openingOverdueAmount",
@@ -558,13 +555,6 @@ export default function AddNewCustomerScreen({ onBack, onSaved }) {
 
             <Text style={styles.title}>Add New Customer</Text>
           </View>
-
-          {/*<View style={styles.headingBlock}>
-            <Text style={styles.screenSubtitle}>
-              Enter the customer and finance agreement details
-            </Text>
-  </View>*/}
-
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Customer information</Text>
