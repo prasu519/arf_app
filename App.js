@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import HomeScreen from "./src/screens/HomeScreen";
 import AddNewCustomerScreen from "./src/screens/AddNewCustomerScreen";
 import CustomerSearchScreen from "./src/screens/CustomerSearchScreen";
+import CustomerSearchByDueDateScreen from "./src/screens/CustomerSearchByDueDateScreen";
 import CustomerDetailsScreen from "./src/screens/CustomerDetailsScreen";
 
 const COLORS = {
@@ -50,18 +51,14 @@ function ResultScreen({ values, message, onAgain }) {
       </View>
 
       <Text style={styles.resultTitle}>Customer saved successfully!</Text>
-
       <Text style={styles.resultMessage}>{message}</Text>
 
       <View style={styles.summaryCard}>
         <Text style={styles.summaryLabel}>CUSTOMER</Text>
-
         <Text style={styles.summaryValue}>{values?.name}</Text>
-
         <Text style={styles.summaryMeta}>
           Document No: {values?.documentNumber}
         </Text>
-
         <Text style={styles.summaryMeta}>Vehicle: {values?.vehicleNumber}</Text>
       </View>
 
@@ -81,23 +78,24 @@ export default function App() {
 
   const [selectedCustomerId, setSelectedCustomerId] = useState(null);
 
+  // Remembers which search screen opened Customer Details
+  const [detailsReturnScreen, setDetailsReturnScreen] = useState("search");
+
   const [savedValues, setSavedValues] = useState(null);
   const [resultMessage, setResultMessage] = useState("");
 
-  // Handle Android hardware Back button and edge-swipe Back gesture
+  // Android hardware Back button
   useEffect(() => {
     const backAction = () => {
       switch (mainScreen) {
         case "add":
-          setMainScreen("home");
-          return true;
-
         case "search":
+        case "dueDateSearch":
           setMainScreen("home");
           return true;
 
         case "details":
-          setMainScreen("search");
+          setMainScreen(detailsReturnScreen);
           return true;
 
         case "success":
@@ -108,7 +106,6 @@ export default function App() {
 
         case "home":
         default:
-          // Allow Android to perform its default Back action on Home
           return false;
       }
     };
@@ -119,14 +116,14 @@ export default function App() {
     );
 
     return () => backHandler.remove();
-  }, [mainScreen]);
+  }, [mainScreen, detailsReturnScreen]);
 
-  // Return to home after successful registration
   const resetToHome = () => {
     setSavedValues(null);
     setResultMessage("");
     setMainScreen("home");
   };
+
   const renderScreen = (screenComponent) => (
     <>
       <ExpoStatusBar
@@ -137,12 +134,14 @@ export default function App() {
       {screenComponent}
     </>
   );
+
   // HOME SCREEN
   if (mainScreen === "home") {
     return renderScreen(
       <HomeScreen
         onAddCustomer={() => setMainScreen("add")}
         onSearchCustomer={() => setMainScreen("search")}
+        onSearchCustomerByDueDate={() => setMainScreen("dueDateSearch")}
       />
     );
   }
@@ -168,6 +167,21 @@ export default function App() {
         onBack={() => setMainScreen("home")}
         onSelectCustomer={(customer) => {
           setSelectedCustomerId(customer._id);
+          setDetailsReturnScreen("search");
+          setMainScreen("details");
+        }}
+      />
+    );
+  }
+
+  // CUSTOMER SEARCH BY DUE DATE SCREEN
+  if (mainScreen === "dueDateSearch") {
+    return renderScreen(
+      <CustomerSearchByDueDateScreen
+        onBack={() => setMainScreen("home")}
+        onSelectCustomer={(customer) => {
+          setSelectedCustomerId(customer._id);
+          setDetailsReturnScreen("dueDateSearch");
           setMainScreen("details");
         }}
       />
@@ -179,7 +193,8 @@ export default function App() {
     return renderScreen(
       <CustomerDetailsScreen
         customerId={selectedCustomerId}
-        onBack={() => setMainScreen("search")}
+        readOnly={detailsReturnScreen === "dueDateSearch"}
+        onBack={() => setMainScreen(detailsReturnScreen)}
       />
     );
   }

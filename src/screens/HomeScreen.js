@@ -33,7 +33,11 @@ function BrandHeader() {
   );
 }
 
-export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
+export default function HomeScreen({
+  onAddCustomer,
+  onSearchCustomer,
+  onSearchCustomerByDueDate,
+}) {
   return (
     <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
       <StatusBar
@@ -44,7 +48,6 @@ export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
 
       <BrandHeader />
 
-      {/* Light background starts below the brand header */}
       <View style={styles.contentArea}>
         <View style={styles.content}>
           <View style={styles.welcomeSection}>
@@ -60,6 +63,7 @@ export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
           <View style={styles.actionContainer}>
             <Text style={styles.sectionTitle}>CUSTOMER SERVICES</Text>
 
+            {/* ADD NEW CUSTOMER */}
             <TouchableOpacity
               style={styles.actionCard}
               onPress={onAddCustomer}
@@ -80,6 +84,7 @@ export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
               <Text style={styles.arrow}>›</Text>
             </TouchableOpacity>
 
+            {/* SEARCH CUSTOMER */}
             <TouchableOpacity
               style={styles.actionCard}
               onPress={onSearchCustomer}
@@ -99,10 +104,36 @@ export default function HomeScreen({ onAddCustomer, onSearchCustomer }) {
 
               <Text style={styles.arrow}>›</Text>
             </TouchableOpacity>
+
+            {/* SEARCH CUSTOMER BY DUE DATE */}
+            <TouchableOpacity
+              style={styles.actionCard}
+              onPress={onSearchCustomerByDueDate}
+              activeOpacity={0.85}
+            >
+              <View style={[styles.iconBox, styles.dueDateIconBox]}>
+                <Text style={styles.dueDateIcon}>▦</Text>
+              </View>
+
+              <View style={styles.actionTextContainer}>
+                <Text style={styles.actionTitle}>
+                  Search Customer by Due date
+                </Text>
+
+                <Text style={styles.actionDescription}>
+                  Find customers whose EMI due date matches the selected date
+                </Text>
+              </View>
+
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>VRVF • VANAJA REDDY VEHICLE FINANCE</Text>
+            <Text style={styles.footerText}>
+              VRVF • VANAJA REDDY VEHICLE FINANCE
+            </Text>
+
             <Text style={styles.footerSubtext}>
               Customer Management Application
             </Text>
@@ -233,6 +264,16 @@ const styles = StyleSheet.create({
 
   searchIconBox: {
     backgroundColor: "#E7EFFB",
+  },
+
+  dueDateIconBox: {
+    backgroundColor: "#E8F5EE",
+  },
+
+  dueDateIcon: {
+    color: "#16834A",
+    fontSize: 32,
+    fontWeight: "700",
   },
 
   icon: {
